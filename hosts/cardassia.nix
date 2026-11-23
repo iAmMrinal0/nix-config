@@ -102,21 +102,71 @@
 
   # Internal speaker fix (P14s Gen 6 / sof-hda-dsp). The card has two mutually
   # exclusive UCM HiFi profiles sharing one analog PCM — one with Headphones
-  # (priority 10300), one with Speaker (10200). With HDMI present WirePlumber
-  # always picks the higher-priority Headphones profile, so the Speaker sink
-  # never appears. Pin the Speaker profile; it also has Mic1+Mic2 so the digital
-  # mic still works. Upstream bug: alsa-ucm-conf#720, pipewire#4976.
-  # Trade-off: no automatic wired-headphone-jack switching (switch the profile
-  # by hand; Bluetooth is a separate card, unaffected).
+  # (priority 10300), one with Speaker (10200). Both always report available,
+  # so WirePlumber picks Headphones even with nothing plugged in and the
+  # speakers stay silent. Upstream bug: alsa-ucm-conf#720, pipewire#4976.
+  # This hook picks the profile from the Headphones jack instead. It runs in
+  # WirePlumber's own select-profile chain, which also fires on every jack
+  # change, so nothing races it; both profiles keep Mic1+Mic2.
+  # Profile restore is off: a stored profile outranks this hook, and one manual
+  # switch to pro-audio (never enables the speaker amp) stuck across reboots.
+  # Restore can only be disabled globally; Bluetooth then gets its best (A2DP).
+  services.pipewire.wireplumber.extraScripts."cardassia/jack-profile.lua" = ''
+    cutils = require ("common-utils")
+    log = Log.open_topic ("s-device")
+
+    SimpleEventHook {
+      name = "device/cardassia-jack-profile",
+      after = "device/find-stored-profile",
+      before = "device/find-preferred-profile",
+      interests = {
+        EventInterest {
+          Constraint { "event.type", "=", "select-profile" },
+        },
+      },
+      execute = function (event)
+        if event:get_data ("selected-profile") then
+          return
+        end
+        local device = event:get_subject ()
+        local name = device.properties ["device.name"] or ""
+        if not name:find ("skl_hda_dsp_generic", 1, true) then
+          return
+        end
+
+        local headphones = false
+        for p in device:iterate_params ("EnumRoute") do
+          local route = cutils.parseParam (p, "EnumRoute")
+          if route and route.name == "[Out] Headphones" and
+              route.available == "yes" then
+            headphones = true
+          end
+        end
+
+        local want = headphones
+            and "HiFi (HDMI1, HDMI2, HDMI3, Headphones, Mic1, Mic2)"
+            or "HiFi (HDMI1, HDMI2, HDMI3, Mic1, Mic2, Speaker)"
+        for p in device:iterate_params ("EnumProfile") do
+          local profile = cutils.parseParam (p, "EnumProfile")
+          if profile and profile.name == want then
+            log:info (device, "cardassia jack profile: " .. want)
+            event:set_data ("selected-profile", profile)
+            return
+          end
+        end
+      end
+    }:register ()
+  '';
   services.pipewire.wireplumber.extraConfig."52-cardassia-speaker-profile" = {
-    "monitor.alsa.rules" = [
+    "wireplumber.settings"."device.restore-profile" = false;
+    "wireplumber.components" = [
       {
-        matches = [{ "device.name" = "~alsa_card.*skl_hda_dsp_generic"; }];
-        actions.update-props = {
-          "device.profile" = "HiFi (HDMI1, HDMI2, HDMI3, Mic1, Mic2, Speaker)";
-        };
+        name = "cardassia/jack-profile.lua";
+        type = "script/lua";
+        provides = "custom.cardassia-jack-profile";
       }
     ];
+    "wireplumber.profiles".main."custom.cardassia-jack-profile" = "required";
   };
 
   # Keep Bluetooth headsets (e.g. WH-1000XM3) in A2DP/LDAC: don't auto-switch to
