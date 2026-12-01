@@ -105,9 +105,10 @@
   # (priority 10300), one with Speaker (10200). Both always report available,
   # so WirePlumber picks Headphones even with nothing plugged in and the
   # speakers stay silent. Upstream bug: alsa-ucm-conf#720, pipewire#4976.
-  # This hook picks the profile from the Headphones jack instead. It runs in
-  # WirePlumber's own select-profile chain, which also fires on every jack
-  # change, so nothing races it; both profiles keep Mic1+Mic2.
+  # This hook picks the profile from the Headphones jack instead, inside
+  # WirePlumber's own select-profile chain; both profiles keep Mic1+Mic2.
+  # Stock selection reruns on EnumProfile changes, which can land before the
+  # jack's EnumRoute update (seen on unplug), so EnumRoute changes rerun it too.
   # Profile restore is off: a stored profile outranks this hook, and one manual
   # switch to pro-audio (never enables the speaker amp) stuck across reboots.
   # Restore can only be disabled globally; Bluetooth then gets its best (A2DP).
@@ -153,6 +154,23 @@
             event:set_data ("selected-profile", profile)
             return
           end
+        end
+      end
+    }:register ()
+
+    SimpleEventHook {
+      name = "device/cardassia-jack-reselect",
+      interests = {
+        EventInterest {
+          Constraint { "event.type", "=", "device-params-changed" },
+          Constraint { "event.subject.param-id", "=", "EnumRoute" },
+        },
+      },
+      execute = function (event)
+        local device = event:get_subject ()
+        local name = device.properties ["device.name"] or ""
+        if name:find ("skl_hda_dsp_generic", 1, true) then
+          event:get_source ():call ("push-event", "select-profile", device, nil)
         end
       end
     }:register ()
