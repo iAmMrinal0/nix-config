@@ -14,6 +14,8 @@
 #     compositor's socket.
 #
 # Resolution: env (GFN_W/H/R) > focused-output auto-detect > per-host default.
+# -w/-h must match -W/-H: gamescope's inner (app) size defaults to 1280x720
+# and gets upscaled otherwise.
 # Query tools are referenced by store path — xrandr isn't otherwise installed.
 
 writeShellScriptBin "gfn" ''
@@ -42,11 +44,26 @@ writeShellScriptBin "gfn" ''
   H="''${GFN_H:-''${dh:-${toString height}}}"
   R="''${GFN_R:-''${dr:-${toString refresh}}}"
 
+  # The client draws its UI at a fixed nv-def-window-size (1248x800, the
+  # Deck panel) and stretches it, so it's blurry and pillarboxed. It merges
+  # switches from this file over its bundled GeForceNOW.json.
+  ov="$HOME/.var/app/com.nvidia.geforcenow/.local/state/NVIDIA/GeForceNOW"
+  mkdir -p "$ov"
+  printf '{ "switches": [ "nv-def-window-size=%s,%s" ] }\n' "$W" "$H" > "$ov/overrides.json"
+
+  # This build has in-stream paste disabled (overlay flag inStreamPaste:
+  # false), so sway's gfn-paste binding types the clipboard with xdotool
+  # instead. It needs gamescope's Xwayland DISPLAY, which only the child sees.
   launch() {
     ${gamescope}/bin/gamescope \
       --backend "$1" \
-      -W "$W" -H "$H" -r "$R" -f \
-      -- ${flatpak}/bin/flatpak run com.nvidia.geforcenow
+      -W "$W" -H "$H" -w "$W" -h "$H" -r "$R" -f \
+      -- sh -c '
+        f="$XDG_RUNTIME_DIR/gfn-display"
+        echo "$DISPLAY" > "$f"
+        ${flatpak}/bin/flatpak run com.nvidia.geforcenow
+        rm -f "$f"
+      '
   }
 
   if [ -n "''${WAYLAND_DISPLAY:-}" ]; then

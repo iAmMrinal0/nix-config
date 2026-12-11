@@ -30,6 +30,16 @@ let
       --early-exit
   '';
 
+  # Types the clipboard into GeForce NOW, whose Deck build disables
+  # in-stream paste. The gfn launcher records gamescope's DISPLAY; the sleep
+  # lets Mod+Shift be released before typing.
+  gfnPaste = pkgs.writeShellScript "gfn-paste" ''
+    d=$(cat "$XDG_RUNTIME_DIR/gfn-display" 2>/dev/null) || exit 0
+    sleep 0.4
+    ${pkgs.wl-clipboard}/bin/wl-paste -n -t text \
+      | DISPLAY="$d" ${pkgs.xdotool}/bin/xdotool type --clearmodifiers --delay 30 --file -
+  '';
+
   # Print → same, but rofi first asks for the delay (Esc cancels, 0 or
   # Enter on the default = immediate). Non-numeric input is ignored by the
   # case guard in sattyShot.
@@ -234,6 +244,9 @@ in {
       shadow_offset 0 0
       blur disable
       default_dim_inactive 0.15
+
+      # --inhibited: gamescope holds a shortcuts inhibitor while focused.
+      bindsym --inhibited Mod4+Shift+v exec ${gfnPaste}
     '';
     config = rec {
       inherit fonts;
