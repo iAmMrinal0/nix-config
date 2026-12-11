@@ -18,6 +18,7 @@ let
   dunstctl = "${pkgs.dunst}/bin/dunstctl";
   pavucontrol = "${pkgs.pavucontrol}/bin/pavucontrol";
   pactl = "${pkgs.pulseaudio}/bin/pactl";
+  micMuteToggle = "${pkgs.my.scripts.mic-mute-toggle}/bin/mic-mute-toggle";
 
   # df-based root-fs usage so the bar matches `df` exactly: used / usable
   # (excludes the ext4 root-reserved blocks). Waybar's built-in disk
@@ -122,8 +123,11 @@ in {
         };
 
         pulseaudio = {
-          format = "{icon} {volume}%";
-          format-muted = "󰝟 muted";
+          format = "{icon} {volume}% {format_source}";
+          format-muted = "󰝟 muted {format_source}";
+          # Default source's mute, so the bar shows what mic-mute-toggle did.
+          format-source = "󰍬";
+          format-source-muted = "󰍭";
           # Always show the volume icon. Without these overrides, waybar
           # auto-swaps to a headphone glyph when headphones are the active
           # sink, which conflicts with the bluetooth-battery script that
@@ -145,6 +149,8 @@ in {
           # explicitly here. Mirrors the volume-down/-up wheel binding
           # that lived in i3status-rust's [[block]] for sound on i3.
           on-click-right = "${pactl} set-sink-mute @DEFAULT_SINK@ toggle";
+          # mic-mute-toggle rather than pactl so the ThinkPad LED follows.
+          on-click-middle = micMuteToggle;
         };
 
         # Two interface-pinned network modules. With no `interface`,
