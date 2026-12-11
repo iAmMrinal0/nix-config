@@ -318,6 +318,13 @@ in {
     geoclue2.enable = true;
     openssh = { enable = true; };
     upower = { enable = true; };
+
+    # Thunderbolt device authorization. The firmware runs security level
+    # "user", so a TB dock/monitor (Dell U2724DE) gets its DisplayPort tunnel
+    # but no USB/PCIe until authorized — keyboard and mouse on the Dell's hub
+    # stay dead. bolt authorizes enrolled devices on every plug
+    # (`boltctl enroll --policy auto <uuid>` once per device).
+    hardware.bolt.enable = true;
     fwupd = { enable = true; };
     libinput = { enable = true; };
     gvfs = { enable = true; };
