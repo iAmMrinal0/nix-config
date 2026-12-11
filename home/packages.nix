@@ -110,6 +110,9 @@ with pkgs; [
   pavucontrol
   playerctl
 
+  # Webcam
+  cameractrls-gtk4
+
   # Display
   # 26.05 deprecated the `xorg` package set; xdpyinfo is now top-level.
   xdpyinfo

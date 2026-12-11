@@ -174,6 +174,22 @@ in {
           };
         };
       }
+
+      {
+        # Re-applies preset_1 from ~/.config/hu.irl.cameractrls/<by-id>.ini
+        # whenever a camera appears, for cameras that forget zoom/pan/tilt on
+        # power loss. Declared here instead of the GUI's "Start with Systemd"
+        # toggle, which writes a unit pinned to a store path that GC removes.
+        cameractrlsd = {
+          Unit.Description = "Restore webcam control presets";
+          Install.WantedBy = [ "default.target" ];
+          Service = {
+            ExecStart = "${pkgs.cameractrls}/bin/cameractrlsd";
+            Restart = "on-failure";
+            RestartSec = 5;
+          };
+        };
+      }
     ];
   };
 }
