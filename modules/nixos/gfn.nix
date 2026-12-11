@@ -72,6 +72,14 @@ in {
       # ad-hoc `flatpak install --user something` working without the
       # next rebuild ripping it out.
       uninstallUnmanaged = false;
+
+      # GFN's in-app downloader can't stage updates to a --system install
+      # as the user, then falls back to `remote-modify --gpg-import`, which
+      # pops a polkit prompt every hour until the update lands as root.
+      update.auto = {
+        enable = true;
+        onCalendar = "daily";
+      };
     };
 
     # xdg-desktop-portal-gtk covers the Flatpak portal surface (file
