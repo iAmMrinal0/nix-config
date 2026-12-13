@@ -227,6 +227,12 @@ in {
     extraConfig = ''
       title_align center
 
+      # Laptop panel follows the lid: off when closed; when opened kanshi
+      # re-picks a profile and its lid hook (kanshi.nix) moves a lid-closed
+      # home profile to the host's lidOpenProfile so the panel comes on.
+      bindswitch --reload --locked lid:on output eDP-1 disable
+      bindswitch --reload --locked lid:off exec ${pkgs.kanshi}/bin/kanshictl reload
+
       # Explicit cursor theme for sway's own cursor and Wayland-native
       # client cursors. Env var XCURSOR_THEME is also set (via NixOS
       # environment.sessionVariables), but the seat directive is the

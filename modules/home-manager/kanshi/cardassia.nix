@@ -18,6 +18,8 @@ let
   ls27a600nId = "Samsung Electric Company LS27A600N *"; # centre
   ls27a600uId = "Samsung Electric Company LS27A600U *"; # left
 in {
+  # Lid open at home: panel on, Dell to its right (see lidSync in kanshi.nix).
+  lidOpenProfile = "home-laptop-left";
   profiles = {
     default = {
       outputs = [
@@ -81,18 +83,33 @@ in {
         ({ criteria = "eDP-1"; } // edp // { position = "0,1440"; })
       ];
     };
-    # Home: laptop on the left, Dell U2724DE (video over DP, USB-C for power)
-    # on the right at its max 120 Hz. Bottom edges aligned: eDP is 1600 tall
-    # vs the Dell's 1440. eDP runs 90 Hz (its only modes are 60/90).
+    # Home: lid closed in a vertical stand, Dell U2724DE (video over DP,
+    # USB-C for power) is the only screen, at its max 120 Hz. eDP is
+    # disabled so workspaces and the cursor don't land on the hidden panel.
     home = {
       outputs = [
         {
           criteria = dellU2724DEId;
           status = "enable";
           mode = "2560x1440@120.000Hz";
+          position = "0,0";
+        }
+        { criteria = "eDP-1"; status = "disable"; }
+      ];
+    };
+    # Lid open at home: panel on the left, Dell to its right, bottom edges
+    # aligned (eDP is 1600 tall vs the Dell's 1440). Named to sort
+    # after `home` so `home` stays the hotplug pick; reached via the lid hook
+    # (lidOpenProfile above) or `kanshictl switch home-laptop-left`.
+    home-laptop-left = {
+      outputs = [
+        ({ criteria = "eDP-1"; } // edp // { position = "0,0"; })
+        {
+          criteria = dellU2724DEId;
+          status = "enable";
+          mode = "2560x1440@120.000Hz";
           position = "2560,160";
         }
-        ({ criteria = "eDP-1"; } // edp)
       ];
     };
   };

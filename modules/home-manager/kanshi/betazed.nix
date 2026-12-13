@@ -16,34 +16,28 @@ let
     position = "0,0";
     # 27" 2K panel ≈ 109 DPI. Scale = 1.0 keeps native pixel mapping —
     # text is small but XWayland apps stay sharp. Try 1.1 if UI feels
-    # cramped (also bump laptop x position below — see the math).
+    # cramped.
     scale = 1.0;
   };
   # Trailing glob: kanshi 1.8+ fnmatch()es criteria against
   # "make model serial" with no substring fallback.
   dellId = "Dell Inc. DELL U2724DE *";
-  # Laptop's x in `home-right` is the Dell's logical width — i.e.
-  # 2560 / dellU2724DE.scale, rounded to int. Computed inline so the
-  # laptop butts right against the Dell's right edge with no overlap or
-  # gap. Examples:
-  #   scale 1.0  → 2560
-  #   scale 1.1  → 2327   (2560 / 1.1 ≈ 2327.27)
-  #   scale 1.25 → 2048
-  # Overlap shows up as the Dell's right strip "spilling" onto the laptop;
-  # gap shows up as the cursor getting stuck at the boundary.
-  laptopXAfterDell =
-    builtins.toString (2560 * 100 / (builtins.floor (dellU2724DE.scale * 100)));
 in {
+  # Lid open at home: panel on, Dell to its right (see lidSync in kanshi.nix).
+  lidOpenProfile = "laptop-left";
   profiles = {
     default = {
       outputs = [
         ({ criteria = "eDP-1"; } // t480)
       ];
     };
+    # Home: lid closed in a vertical stand, the Dell is the only screen.
+    # eDP is disabled so workspaces and the cursor don't land on the hidden
+    # panel. (Name kept so it still sorts before laptop-left.)
     home-right = {
       outputs = [
         ({ criteria = dellId; } // dellU2724DE // { position = "0,0"; })
-        ({ criteria = "eDP-1"; } // t480 // { position = "${laptopXAfterDell},0"; })
+        { criteria = "eDP-1"; status = "disable"; }
       ];
     };
     # Manual-only alternate: laptop on the LEFT, Dell to its right. Named

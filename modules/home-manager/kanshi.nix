@@ -11,6 +11,30 @@ let
 
   wallpaperScripts = import ./wallpaper-scripts.nix { inherit pkgs; };
 
+  # Make the laptop panel follow the lid. kanshi matches on connected heads,
+  # not the lid, so:
+  #   - lid closed: a profile that enables eDP-1 (e.g. `default`, when the
+  #     Dell is switched to the other laptop) would light the panel behind a
+  #     shut lid, so turn it off.
+  #   - lid open: the Dell stays a connected head over USB-C even while its
+  #     KVM shows the other laptop, so the lid-closed home profile (eDP off)
+  #     still wins and the open laptop sits with a black panel. Switch to the
+  #     host's `lidOpenProfile` (panel on, Dell beside it) instead. That
+  #     profile enables eDP-1, so its own run of this hook is a no-op — no loop.
+  # Run after every profile apply; sway's lid bindswitch (sway/config.nix)
+  # covers the lid closing/opening itself.
+  lidOpenProfile = hostConfig.lidOpenProfile or null;
+  lidSync = pkgs.writeShellScript "kanshi-lid-sync" (''
+    if ${pkgs.gnugrep}/bin/grep -qs closed /proc/acpi/button/lid/*/state; then
+      ${pkgs.sway}/bin/swaymsg 'output eDP-1 disable' >/dev/null
+  '' + lib.optionalString (lidOpenProfile != null) ''
+    elif ${pkgs.sway}/bin/swaymsg -t get_outputs -r \
+        | ${pkgs.jq}/bin/jq -e 'any(.[]; .name == "eDP-1" and (.active | not))' >/dev/null; then
+      ${pkgs.kanshi}/bin/kanshictl switch ${lidOpenProfile}
+  '' + ''
+    fi
+  '');
+
 in {
   services.kanshi = {
     enable = true;
@@ -58,6 +82,7 @@ in {
             # waybar isn't running (e.g. under i3), so it never starts a stray
             # bar on its own.
             "${pkgs.systemd}/bin/systemctl --user try-restart waybar.service"
+            "${lidSync}"
           ];
         };
       })
