@@ -13,6 +13,7 @@
     ./fonts.nix
     ./gc.nix
     ./gfn.nix
+    ./lid-suspend.nix
     ./memory-safeguards.nix
     ./networking.nix
     ./nfs.nix

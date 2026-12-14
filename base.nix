@@ -359,6 +359,8 @@ in {
 
     fonts.enable = true;
 
+    lidSuspend.enable = true;
+
     networking = {
       enable = true;
       networkManager = {
