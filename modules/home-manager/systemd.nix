@@ -190,6 +190,24 @@ in {
           };
         };
       }
+
+      {
+        brio-mute-led = {
+          # Started by udev when the camera's HID node appears (base.nix);
+          # BindsTo stops it on unplug, e.g. the KVM moving the camera away.
+          Unit = {
+            Description = "Mirror mic mute onto the webcam's light";
+            BindsTo = [ "dev-mx\\x2dbrio\\x2dhid.device" ];
+            After = [ "dev-mx\\x2dbrio\\x2dhid.device" "pipewire-pulse.service" ];
+          };
+          Service = {
+            ExecStart = "${pkgs.my.scripts.brio-mute-led}/bin/brio-mute-led";
+            # pactl subscribe exits when PipeWire restarts.
+            Restart = "always";
+            RestartSec = 5;
+          };
+        };
+      }
     ];
   };
 }

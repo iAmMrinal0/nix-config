@@ -307,6 +307,13 @@ in {
     # keybinds rely on. The package must be registered with udev for the
     # rules to apply — installing it to PATH alone wouldn't.
     udev.packages = [ pkgs.yubikey-personalization pkgs.brightnessctl ];
+    # MX Brio's HID interface, for brio-mute-led, which the rule also starts in
+    # the user manager. Shared because the camera follows the KVM between
+    # laptops. GROUP rather than TAG+="uaccess": extraRules sorts after
+    # 73-seat-late, too late for uaccess to apply.
+    udev.extraRules = ''
+      SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="0944", GROUP="video", MODE="0660", SYMLINK+="mx-brio-hid", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="brio-mute-led.service"
+    '';
     davfs2.enable = true;
     colord.enable = true;
     dbus.packages = [
