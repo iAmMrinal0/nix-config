@@ -1,5 +1,5 @@
 { writeShellScriptBin, pulseaudio, playerctl, curl, coreutils, gnused
-, procps, gawk }:
+, procps, gawk, findutils }:
 
 # Posts this machine's state to an HTTP endpoint. Unit and credentials:
 # modules/home/services/mbient.nix.
@@ -26,11 +26,15 @@ writeShellScriptBin "mbient-report" ''
   MIC_ASSERT=2    # ~4s
   PLAY_ASSERT=10  # ~20s
   CLEAR=4         # ~8s
+  # A camera hides the seat on the page, so it asserts on the first poll and
+  # only clears after CLEAR: a brief toggle must not flash an invitation.
 
   mic_streak=0
   play_streak=0
   gone_streak=0
   on_call=false
+  camera=false
+  cam_gone=0
   last_payload=""
   last_sent=0
 
@@ -52,6 +56,14 @@ writeShellScriptBin "mbient-report" ''
           /^\tcorked: yes/ { corked = 1 }
           /application\.process\.binary = / { bin = $0 }
           END { if (seen) flush(); print n + 0 }'
+  }
+
+  # Any of our processes holding a V4L2 node means a camera is streaming:
+  # browsers and PipeWire both release it when video is turned off. Covers
+  # every camera, built-in or USB. Only our own fds are readable, which is
+  # enough: only our own apps make calls.
+  camera_open() {
+    [ -n "$(${findutils}/bin/find /proc/[0-9]*/fd -lname "/dev/video*" -print -quit 2>/dev/null)" ]
   }
 
   json_escape() {
@@ -77,6 +89,13 @@ writeShellScriptBin "mbient-report" ''
       on_call=false
     fi
 
+    if camera_open; then
+      camera=true; cam_gone=0
+    else
+      cam_gone=$((cam_gone + 1))
+      if [ "$cam_gone" -ge "$CLEAR" ]; then camera=false; fi
+    fi
+
     # Match comm, not cmdline: the wrapper makes comm ".swaylock-wrapp" (15
     # chars), and -f would match swayidle's cmdline permanently. Never
     # flock-test swaylock-custom.lock - winning it would make a real lock
@@ -96,7 +115,7 @@ writeShellScriptBin "mbient-report" ''
       fi
     fi
 
-    payload="{\"host\":\"$HOST\",\"call\":$on_call,\"presence\":\"$presence\",\"music\":$music}"
+    payload="{\"host\":\"$HOST\",\"call\":$on_call,\"camera\":$camera,\"presence\":\"$presence\",\"music\":$music}"
     now=$(${coreutils}/bin/date +%s)
 
     # On change, else once per heartbeat: silence is read as absent.
