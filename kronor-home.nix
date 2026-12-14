@@ -308,7 +308,7 @@ let
           failed=1
         fi
 
-        if [[ -n "''${KRONOR_ENV:-}" ]]; then
+        if [[ "''${KRONOR_ENV:-}" == production || "''${KRONOR_ENV:-}" == staging ]]; then
           # 127.0.0.1 in here is the namespace's own loopback; the gateway
           # listens on the host's, so a probe from here says nothing.
           row skip "tcp 5432" "gateway is host-side; check from a host shell"
@@ -431,9 +431,11 @@ in
   # Route psql/pgcli through the matching namespace when any argument
   # targets an internal Kronor host, so old history entries work unprefixed.
   programs.zsh.initContent = ''
-    # Unexported on purpose: direnv rewrites the environment on cd (the
-    # wagabooga devshell drops KRONOR_ENV) and would silently blank this.
-    typeset -g _kronor_shell_env="''${KRONOR_ENV:-}"
+    # Unexported on purpose: direnv rewrites the environment on cd and would
+    # silently blank this. Only our own values count, since a project
+    # devshell can set KRONOR_ENV to something else.
+    typeset -g _kronor_shell_env=""
+    [[ "''${KRONOR_ENV:-}" == (production|staging) ]] && _kronor_shell_env=$KRONOR_ENV
 
     _kronor_netns_dispatch() {
       local cmd=$1; shift

@@ -90,9 +90,12 @@ let
         # here (primary group: users).
         gid=$(${pkgs.coreutils}/bin/id -g ${kronorUser})
 
+        # sudo --preserve-env carries in libpq targets from a local
+        # devshell, which nothing in here can reach.
         exec ${pkgs.util-linux}/bin/setpriv \
           --reuid=${kronorUser} --regid="$gid" --init-groups \
           ${pkgs.coreutils}/bin/env \
+            -u PGHOST -u PGHOSTADDR -u PGPORT -u PGSERVICE \
             HOME=${kronorHome} USER=${kronorUser} LOGNAME=${kronorUser} \
             "$@"
       ''
