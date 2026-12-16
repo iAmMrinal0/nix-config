@@ -150,7 +150,7 @@ let
   # registration lagged a few hundred ms behind, kdeconnect-indicator
   # registered into the gap, no host saw the item. Cap each step at 30s
   # so a misconfigured watcher can't hang sway exec forever.
-  # Apps not wrapped here (blueman, udiskie, cbatticon, cryptomator)
+  # Apps not wrapped here (blueman, udiskie, cbatticon)
   # already retry or use embedded pixmaps and show up reliably.
   sniWait = cmd: ''
     ${pkgs.bash}/bin/bash -c '${pkgs.glib.bin}/bin/gdbus wait --session --timeout 30 org.kde.StatusNotifierWatcher; for i in $(seq 1 150); do reply=$(${pkgs.glib.bin}/bin/gdbus call --session --dest org.kde.StatusNotifierWatcher --object-path /StatusNotifierWatcher --method org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierWatcher IsStatusNotifierHostRegistered 2>/dev/null); case "$reply" in *true*) break;; esac; sleep 0.2; done; exec ${cmd}'
@@ -522,10 +522,6 @@ in {
         { command = sniWait "${pkgs.coreutils}/bin/env QT_QPA_PLATFORM=xcb ${pkgs.kdePackages.kdeconnect-kde}/bin/kdeconnect-indicator"; }
         { command = "${pkgs.udiskie}/bin/udiskie -t"; }
         { command = "${pkgs.cbatticon}/bin/cbatticon -c '${pkgs.libnotify}/bin/notify-send \"Battery critically low!\"' -l 20 -r 10"; }
-        # Wrapper, not cryptomator directly: it sweeps FUSE mounts orphaned by a
-        # crashed session before starting, otherwise the first unlock after a
-        # sway crash fails with FileAlreadyExistsException on the dead mountpoint.
-        { command = "${pkgs.my.scripts.cryptomator-launch}/bin/cryptomator-launch &"; }
         # gammastep replaces redshift on Wayland hosts (see modules/home/services.nix).
         { command = sniWait "${pkgs.gammastep}/bin/gammastep-indicator"; }
       ] ++ lib.optionals (role == "home") [

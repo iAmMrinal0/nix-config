@@ -265,15 +265,18 @@ in {
           #   --xsession-wrapper 'CMD'  command X11 sessions are wrapped with
           #     (default is `startx /usr/bin/env`, which would skip our X
           #     session setup — we override it, see xsessionWrapper above).
-          command = ''
-            ${pkgs.tuigreet}/bin/tuigreet \
-              --time \
-              --remember \
-              --asterisks \
-              --sessions ${sessionData.desktops}/share/wayland-sessions \
-              --xsessions ${sessionData.desktops}/share/xsessions \
-              --xsession-wrapper "${xsessionWrapper}"
-          '';
+          # One line: greetd parses its config with its own ini-ish reader,
+          # not real TOML, and 26.11 renders a multi-line string as
+          # '''…''', which greetd rejects ("expected equals sign").
+          command = lib.concatStringsSep " " [
+            "${pkgs.tuigreet}/bin/tuigreet"
+            "--time"
+            "--remember"
+            "--asterisks"
+            "--sessions ${sessionData.desktops}/share/wayland-sessions"
+            "--xsessions ${sessionData.desktops}/share/xsessions"
+            "--xsession-wrapper \"${xsessionWrapper}\""
+          ];
           # `--remember-user-session` removed deliberately. It causes
           # tuigreet to cache the resolved store-path of the launched
           # session in /var/cache/tuigreet/lastsession-<user> and re-

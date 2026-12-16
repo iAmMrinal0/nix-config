@@ -20,7 +20,7 @@ renumbering across boots and dock hotplugs).
  #include <unistd.h>
  #include <gbm.h>
  #include <wlr/render/egl.h>
-@@ -561,6 +562,28 @@
+@@ -548,6 +549,28 @@
  		}
  		wlr_log(WLR_DEBUG, "DRM device '%s' has no render node, "
  			"falling back to primary node", render_name);

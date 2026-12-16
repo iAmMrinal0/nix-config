@@ -15,7 +15,7 @@
     plugins = [ pkgs.rofi-calc ];
     # Theme is now managed by the theming module
     # theme = "gruvbox-dark-hard";
-    extraConfig = {
+    settings = {
       # hide-scrollbar = true;
       # separator = "none";
       matching = "fuzzy";

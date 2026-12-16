@@ -3,7 +3,7 @@
 # Waybar replaces swaybar+i3status-rust under sway. Reason: swaybar's
 # StatusNotifierItem (tray) handling only renders apps that ship embedded
 # pixmap icons (Bitwarden, etc.). Apps that publish IconName (kdeconnect,
-# blueman, transmission, cryptomator, …) render as the broken-icon
+# blueman, transmission, …) render as the broken-icon
 # placeholder. Waybar handles SNI properly.
 #
 # Installed unconditionally — the systemd user service is tied to

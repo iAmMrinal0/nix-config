@@ -16,8 +16,8 @@ with pkgs; [
   nmap
   git-crypt
   pciutils
-  silver-searcher
-  awscli
+  silver-searcher-ng
+  awscli2
   shellcheck
   # nixfmt-classic is deprecated in 26.05; nixfmt is the maintained
   # RFC-style formatter (note: output style differs from the classic one).
@@ -70,7 +70,11 @@ with pkgs; [
   obsidian
   spotify
   vlc
-  discord
+  # 1.0.171 dropped the legacy module loader, so 26.11's discord dies with
+  # "Cannot find module 'discord_desktop_core'". Fixed on master by
+  # nixpkgs#596428; go back to plain `discord` once the 26.11 backport
+  # (nixpkgs#602224) lands.
+  pkgs.unstable.discord
   nautilus
   ranger
 
@@ -140,7 +144,6 @@ with pkgs; [
   # Language & Spellcheck
   aspell
   aspellDicts.en
-  aspellDicts.en-computers
 
   # System Information
   # neofetch was removed in 26.05 (unmaintained upstream); fastfetch is

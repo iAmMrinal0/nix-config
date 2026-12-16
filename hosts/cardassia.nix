@@ -282,10 +282,10 @@
   # WLR_EVDI_RENDER_DEVICE names the iGPU (Intel Arc, PCI 0000:00:02.0) by-path
   # rather than cardN because evdi numbering shuffles at dock-time; verify once
   # with `ls -l /dev/dri/by-path/` if rendering lands on the wrong device. The
-  # overlay pins wlroots_0_19 + scenefx so the patches apply cleanly on 26.05.
+  # overlay targets wlroots_0_20 + scenefx 0.5, what swayfx 0.6 builds on in 26.11.
   nixpkgs.overlays = [
     (final: prev: {
-      wlroots_0_19 = prev.wlroots_0_19.overrideAttrs (old: {
+      wlroots_0_20 = prev.wlroots_0_20.overrideAttrs (old: {
         patches = (old.patches or [ ])
           ++ [ ../patches/wlroots-evdi-render-device-v3.patch ];
       });

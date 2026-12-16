@@ -222,7 +222,6 @@ in {
       pkgs.yubikey-personalization
       pkgs.bitwarden-desktop
       pkgs.kdePackages.kdenlive
-      pkgs.cryptomator
       pkgs.nfs-utils
       pkgs.bitwarden-cli
       pkgs.xpdf
@@ -295,9 +294,9 @@ in {
     avahi = {
       enable = true;
       nssmdns4 = true;
-      publish = {
-        enable = true;
-        addresses = true;
+      settings.publish = {
+        disable-publishing = false;
+        publish-addresses = true;
       };
     };
     # brightnessctl replaces the removed programs.light/pkgs.light (26.05).
@@ -318,7 +317,7 @@ in {
     colord.enable = true;
     dbus.packages = [
       pkgs.blueman
-      pkgs.gcr
+      pkgs.gcr_3
       pkgs.seahorse
     ];
     dnsmasq = { enable = true; };
@@ -349,6 +348,9 @@ in {
     # gcr-ssh-agent is the agent now; its module asserts this is off
     # (only one agent can own the socket).
     ssh.startAgent = false;
+    # Opt-in since 26.11. Needed by the rclone mounts
+    # (modules/home-manager/systemd.nix, which asserts it).
+    fuse.enable = true;
     zsh = { enable = true; };
     seahorse = { enable = true; };
   };
@@ -519,5 +521,5 @@ in {
   # Cap the systemd journal. Default is min(10% of disk, 4G) = 4G here,
   # which held ~41 days. After de-noising waybar + Docker logs the rate
   # is ~12-15 MB/day, so 1G keeps ~2 months of useful history.
-  services.journald.extraConfig = "SystemMaxUse=1G";
+  services.journald.settings.Journal.SystemMaxUse = "1G";
 }

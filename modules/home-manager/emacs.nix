@@ -72,7 +72,7 @@ in {
       pkgs.emacs-all-the-icons-fonts
     ];
 
-    programs.git.extraConfig = mkIf cfg.configureGitWithEmacs {
+    programs.git.settings = mkIf cfg.configureGitWithEmacs {
       core.editor = "emacs";
       mergetool.ediff.cmd =
         "${emacsEnv}/bin/emacsclient -a '' --eval \"(ediff-merge-files-with-ancestor \\\"$LOCAL\\\" \\\"$REMOTE\\\" \\\"$BASE\\\" nil \\\"$MERGED\\\")\"";

@@ -186,7 +186,7 @@ in {
         border-radius = config.lib.formats.rasi.mkLiteral "15px";
       };
     };
-    programs.rofi.extraConfig = mkIf config.programs.rofi.enable {
+    programs.rofi.settings = mkIf config.programs.rofi.enable {
       color-normal = "${colors.bg0},${colors.fg}";
       color-active = "${colors.bg0},${colors.accent}";
     };

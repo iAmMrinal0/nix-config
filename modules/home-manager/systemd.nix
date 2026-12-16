@@ -1,4 +1,4 @@
-{ pkgs, lib, username, ... }:
+{ pkgs, lib, username, osConfig, ... }:
 
 let
   mkRcloneMountService = { name, description, remote, mountPath
@@ -74,6 +74,14 @@ let
       };
     };
 in {
+  # Home Manager can't enable a NixOS option, so make the dependency loud:
+  # without programs.fuse the mounts and their fusermount3 unmounts fail
+  # only at runtime.
+  assertions = [{
+    assertion = osConfig.programs.fuse.enable;
+    message = "rclone mounts need programs.fuse.enable = true on the NixOS side";
+  }];
+
   systemd.user = {
     startServices = true;
     services = lib.mkMerge [
