@@ -110,7 +110,9 @@
         ];
       };
       server = name: {
-        hostname = name;
+        # LAN sshd, not Tailscale SSH: a switch that restarts tailscaled would
+        # cut its own session halfway. Addresses are in ssh-config-private.
+        hostname = "${name}-lan";
         # Never reuse a multiplexed connection from ~/.ssh/config: magic
         # rollback's confirmation must prove a fresh SSH session works.
         sshOpts = [ "-o" "ControlMaster=no" "-o" "ControlPath=none" ];
