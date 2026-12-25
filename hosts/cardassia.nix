@@ -52,6 +52,8 @@
     nfs.enable = true;
     openrazer.enable = true;
     smb.enable = true;
+    # Stream games with Moonlight (modules/nixos/sunshine.nix).
+    sunshine.enable = true;
     tailscale.enable = true;
     touchegg.enable = true;
 

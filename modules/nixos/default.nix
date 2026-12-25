@@ -22,6 +22,7 @@
     ./printing.nix
     ./secret-dotfiles.nix
     ./smb.nix
+    ./sunshine.nix
     ./system-label.nix
     ./tailscale.nix
     ./touchegg.nix
