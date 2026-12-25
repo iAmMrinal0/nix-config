@@ -6,9 +6,25 @@
 #   nix run github:nix-community/nixos-anywhere -- --flake .#dvalinn root@<installer-ip>
 # Then deployed from the laptop with deploy-rs, never rebuilt on the box:
 #   deploy .#dvalinn
-{ config, pkgs, hostname, username, ... }:
+{ config, lib, pkgs, hostname, username, ... }:
 
-{
+let
+  # Forced command for yggdrasil's key: runs what the client sent, but in a
+  # sandbox holding only the vault, since the login user has passwordless sudo.
+  vaultOnly = let
+    home = "/home/${username}";
+    vault = "${home}/mimir/vault";
+  in pkgs.writeShellScript "vault-only" ''
+    [ -n "''${SSH_ORIGINAL_COMMAND:-}" ] || { echo "no shell for this key" >&2; exit 1; }
+    exec ${pkgs.bubblewrap}/bin/bwrap \
+      --unshare-all --die-with-parent --new-session --clearenv \
+      --setenv PATH ${lib.makeBinPath (with pkgs; [ bash coreutils gawk rsync ])} \
+      --setenv HOME ${home} \
+      --ro-bind /nix/store /nix/store --dev /dev --proc /proc --tmpfs /tmp \
+      --bind ${vault} ${vault} --chdir ${home} \
+      -- ${pkgs.bash}/bin/sh -c "$SSH_ORIGINAL_COMMAND"
+  '';
+in {
   imports = [
     ../hardware/${hostname}.nix
     ../modules/nixos/system-label.nix
@@ -105,6 +121,8 @@
     extraGroups = [ "wheel" "docker" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2VaKwjYmaBmrbVp14QFZBguI9ah8hC+sw91OYH6bg7 github@mrinalpurohit.in" # betazed
+      # yggdrasil, from its LAN address only, confined to the vault.
+      "restrict,from=\"192.168.1.116\",command=\"${vaultOnly}\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKRtqZOHUXmKZcz+3TykLmgeEvkO8SUwjCvNWAf9bxgY yggdrasil"
     ];
   };
   security.sudo.wheelNeedsPassword = false;
