@@ -766,7 +766,7 @@ in {
   # manually too), so appending `|| true` makes a missed reload a no-op
   # instead of a failed system switch.
   xdg.configFile."sway/config".onChange = lib.mkForce ''
-    swaySocket="''${XDG_RUNTIME_DIR:-/run/user/$UID}/sway-ipc.$UID.$(${pkgs.procps}/bin/pgrep --uid $UID -x sway | head -n1).sock"
+    swaySocket="''${XDG_RUNTIME_DIR:-/run/user/$UID}/sway-ipc.$UID.$({ ${pkgs.procps}/bin/pgrep --uid $UID -x sway || true; } | head -n1).sock"
     if [ -S "$swaySocket" ]; then
       ${pkgs.sway}/bin/swaymsg -s "$swaySocket" reload || true
       # sway reload resets outputs to sway-config defaults, but mode/scale is
