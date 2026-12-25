@@ -154,6 +154,7 @@
             { nixpkgs.hostPlatform = "x86_64-linux"; }
             ./hosts/${hostname}.nix
             ./cache.nix
+            ./modules/nixos/host-guard.nix
             sops-nix.nixosModules.sops
           ];
         };
@@ -167,6 +168,7 @@
             { nixpkgs.hostPlatform = "x86_64-linux"; }
             ./hosts/${hostname}.nix
             ./cache.nix
+            ./modules/nixos/host-guard.nix
             ./kronor.nix
             sops-nix.nixosModules.sops
             # disko owns cardassia's partitioning (modules/nixos/disk-layout.nix).
@@ -188,6 +190,7 @@
             { nixpkgs.hostPlatform = "x86_64-linux"; }
             ./hosts/${hostname}.nix
             ./cache.nix
+            ./modules/nixos/host-guard.nix
             sops-nix.nixosModules.sops
           ];
         };
@@ -201,6 +204,7 @@
             { nixpkgs.hostPlatform = "x86_64-linux"; }
             ./hosts/${hostname}.nix
             ./cache.nix
+            ./modules/nixos/host-guard.nix
             sops-nix.nixosModules.sops
             disko.nixosModules.disko
           ];
