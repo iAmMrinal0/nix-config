@@ -329,6 +329,17 @@ in {
         titlebar = false;
         hideEdgeBorders = "both";
         commands = [
+          # Catch-all for fullscreen games without the steam_app_ class, on
+          # Xwayland (class) and Wayland (app_id). Must stay first: a later
+          # matching inhibit_idle replaces an earlier one.
+          {
+            command = "inhibit_idle fullscreen";
+            criteria = { class = ".*"; };
+          }
+          {
+            command = "inhibit_idle fullscreen";
+            criteria = { app_id = ".*"; };
+          }
           # GeForce NOW runs as a nested gamescope window (see pkgs/scripts/
           # gfn). Two things need handling, both keyed on the same window:
           #   - fullscreen enable: gamescope is launched with `-f`, but sway
@@ -366,21 +377,6 @@ in {
           {
             command = "inhibit_idle focus, focus, fullscreen enable";
             criteria = { class = "^steam_app_"; };
-          }
-          # Catch-all safety net: not every game reports the steam_app_
-          # class (custom engines, Proton), but they all run fullscreen.
-          # `inhibit_idle fullscreen` inhibits only while the window is
-          # actually fullscreen, so normal windows are unaffected and lock
-          # resumes the moment you exit fullscreen. Covers Hades II and any
-          # other game regardless of its window identity. Matched for both
-          # Xwayland (class) and native-Wayland (app_id) clients.
-          {
-            command = "inhibit_idle fullscreen";
-            criteria = { class = ".*"; };
-          }
-          {
-            command = "inhibit_idle fullscreen";
-            criteria = { app_id = ".*"; };
           }
           {
             command = ''move to workspace "${workspacesByKey.music}"'';
