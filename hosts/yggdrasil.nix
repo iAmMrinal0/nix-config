@@ -140,6 +140,7 @@
     jq # compose/docker/tailscale all speak JSON; wanted often enough to install
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
     openssl
+    sops # bind-mounted into the deploy agent's container to decrypt stack secrets
   ];
 
   # Git identity for committing in ~/apps. No home-manager on this host, so
