@@ -7,22 +7,31 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBINVpvcm5GZnR6dXFqaFNl
-            cnZGTjJ3OHp3UjN6V1pjYndJWjdWb2IrOUNnCkF2cTI2MWo5dHdTMlpNQkJ5N1RD
-            R0RaNzM2OTVNSjRBMSs5THJ4S2ZJYkUKLS0tIDZDemdyUG1JaVdKeTRtd1RXSEZv
-            MTdrSWdBbGdNdlJwck1RYkE3Z3VUcHMKAG3USBmg8yf3sIama6h7fX352bJpNalp
-            npADDrFAbM95Qf0xpFg7tiyCCh9Axrv+OrAIjdj8G/bmRXPnpz3UDw==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB4aFJNZkM5b3ZjVHBLYnZP
+            U2RJcHZ0OXAraGFVWldZc2E0eVpEendRaDJZClJUSzA4NytsWjJiV2NJamZMK3BX
+            bGlsNEFYaittalgzVTJTUjFISnpkN2sKLS0tIGlqcnVkOXp6aFF0YW5ZZ0J3RHVn
+            VTYzRjJZQ2t0ekZYUHlXQUdhRWtpUlUK2wrtzlEUg1rdxU5ZxVZTvaMVA8cWl3/W
+            sPa89pk6GNKAKXP2eOe9fLO1TQ0GELny66N0PWHrKZM+McdjOmA23g==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1d4lmq60t5vzgnuata5wzlemfng35pmxv74jqwfaqyqacn57j6elswkssy9
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBpZXhKdlV5UVJPbUhVYjEz
-            QytlbFdTNlJFQmRLZXpDUUZjOEU3dVNPRUVjCmtPenRhRUJGK25SKzNqaFpVczB6
-            L0VkUTM0NTFIMk1Ha3VzTTg3Q21vdWcKLS0tIDI0Mm1OMjM0MzNvN3JSZGtHRk56
-            TkVLZzFkQ0ZaSTFBRG4zYVVVZWwwbzgK7wxb3HFKUQgehm+ok9MVbvcw33BVEXM9
-            BGHxE8IyZ9um4H0IO5baUqWZdnKbtIdEjL9YNpo7bdYeKg5pQa8Akw==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBDRENPT1BpUUNPTFlmanZR
+            dVYvUXJKaUpKWlAzNnhqRi9NejZKaFFGT0ZrCjZpNlV4TDBJbFZFMnp1bnFGdjJk
+            cjg1WTRHcktJMENIRFYwWVRGUzJISmsKLS0tIEc3VHVTQ3VNamx5SnpkV0RhUG1n
+            SUdLajNZV0p1UzNWUFE0L1lNc1Axd1kKNt6nXRllP40vCwX7KrjPLrVzdJaoh8/d
+            UXN/mT+iy5jQjpx+AW169LslPOafLRBr8bkQk85QWGdEZpSNPIh4jQ==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1yk2lqwvacdnvce9phpks99yacrcd7vp49gtexnsskesntgh0pavsal6583
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCeGNMSTBIcDZIQkRDYmQr
+            MG9jOW5zSWpwY2pBOXZXb0dpUmhITU8zS21RCmt4WWRUUC81eGpUY3RveFpvZXVm
+            UklPOTZWZjFlbjVVTlhMRllVSXBMV1UKLS0tIHkrSFpsWUxodlkvN3lhbGowd3po
+            WFdwelFXYVRRaDlmUlNxY0U4R2s2aDAKOwRim4dGHBjncCvNTqE4lf74CtYVwHPB
+            bU7tuhWMTe1SC3gFLzQTR/UiaUTMiP3/UoJkjuzWYIe4xYNnZMGg+g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1wkd4qg6m5cajcasjznl6myjrrpua7s45pskx3c0jflxsjhxww92q5qu0x5
     lastmodified: "2026-10-04T15:57:22Z"
     mac: ENC[AES256_GCM,data:gJqb5eVUNyEKVcGPc7kZ7sY/RbnF5SGUgKwIK6U/k7ZhUXDK1y7/7rph36+mkG22lcQLQy5WmFZ6SbXxkqyfmpMJNcso8syJne3zAUxdmBQZCVQxqK1YdmdGXixtZGVG1DRp5X+pNQKCCfLhg+4FBCtLJiuGj98RXV0X4pltxsw=,iv:nH1NtB+IUMseLege0bFMSgvS+d1ECorCG0VcO6u7VBY=,tag:UuIROtKbcUmEiA2/nhA/Cg==,type:str]
     unencrypted_suffix: _unencrypted
