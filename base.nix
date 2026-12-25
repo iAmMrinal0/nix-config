@@ -197,6 +197,17 @@ in {
   # `ssh unix/…`, `vsock/…` and `.host` targets, which nothing here uses.
   programs.ssh.systemd-ssh-proxy.enable = false;
 
+  # KDE Connect (home-manager services.kdeconnect) discovers and pairs over
+  # 1714-1764; HM can't open NixOS firewall ports, so without this the phone
+  # can't reach the laptop over the LAN.
+  networking.firewall = lib.mkIf
+    (config.home-manager.users.${username}.services.kdeconnect.enable or false)
+    (let range = [{ from = 1714; to = 1764; }];
+    in {
+      allowedTCPPortRanges = range;
+      allowedUDPPortRanges = range;
+    });
+
   time.timeZone = "Europe/Stockholm";
 
   # Select internationalisation properties.
