@@ -29,8 +29,12 @@
   # exec'ing systemd-run (rofi.nix) — this script runs under the same PID as
   # rofi's own scope, so the names collide and the launch fails with
   # "already loaded". $SRANDOM is bash's 32-bit random.
+  #
+  # Dev shells can put an older libstdc++ on LD_LIBRARY_PATH, which libxul
+  # can't load against.
   home.packages = lib.mkIf config.programs.firefox.enable [
     (lib.hiPrio (pkgs.writeShellScriptBin "firefox" ''
+      unset LD_LIBRARY_PATH
       exec ${pkgs.systemd}/bin/systemd-run --user --scope --collect --quiet \
         --unit="app-firefox-$SRANDOM" --slice=app-firefox.slice \
         ${config.programs.firefox.finalPackage}/bin/firefox "$@"
