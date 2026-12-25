@@ -11,4 +11,9 @@
     ++ lib.optional (role == "work") ./kronor-home.nix;
   home-manager.users.${username} = import ./home/${username}.nix;
   home-manager.extraSpecialArgs = { inherit inputs hostname username role; };
+
+  # At boot, dconf activation runs on a throwaway bus that starts gvfsd. Its
+  # FUSE helper can crash as that bus closes, leaving a dead ~/.gvfs mount
+  # ("Transport endpoint is not connected" in Thunar).
+  systemd.services."home-manager-${username}".environment.GVFS_DISABLE_FUSE = "1";
 }
