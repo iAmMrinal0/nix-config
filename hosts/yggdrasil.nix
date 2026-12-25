@@ -44,6 +44,12 @@
 
   time.timeZone = "Europe/Stockholm";
 
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+  };
+  boot.kernel.sysctl."vm.swappiness" = 100;
+
   # base.nix normally provides these; a standalone host must set its own.
   nix = {
     settings = {
