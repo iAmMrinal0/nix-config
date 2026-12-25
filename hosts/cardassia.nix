@@ -297,4 +297,9 @@
   ];
   environment.variables.WLR_EVDI_RENDER_DEVICE =
     "/dev/dri/by-path/pci-0000:00:02.0-card";
+
+  # Fullscreen games (Hades II) froze for 2-5s at a time under 26.11's
+  # wlroots 0.20 / scenefx 0.5 while audio kept playing; windowed was fine.
+  # Disabling direct scanout fixed it. Retest on the next sway upgrade.
+  environment.variables.WLR_SCENE_DISABLE_DIRECT_SCANOUT = "1";
 }
