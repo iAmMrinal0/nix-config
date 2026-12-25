@@ -87,6 +87,33 @@ let
       ${pkgs.kanshi}/bin/kanshictl reload || true
     fi
   '';
+  # The steam_app_ rule below steals fullscreen from Big Picture, which
+  # then stays tiled after the game exits, and Big Picture only paints
+  # while fullscreen: a black screen (and a black Moonlight stream). Hand
+  # fullscreen back when the last game window closes (games with a launcher
+  # window would otherwise lose fullscreen to Big Picture mid-start); a
+  # no-op without Big Picture.
+  bigPictureRestore = pkgs.writeShellScript "big-picture-restore" ''
+    jq=${pkgs.jq}/bin/jq
+    # One-shot sway `exec`: respawn if the subscription drops (seen dead
+    # after a login), with a backoff so a dead sway doesn't hot-loop.
+    while ${swaymsg} -t get_version >/dev/null 2>&1; do
+    ${swaymsg} -t subscribe -m '["window"]' \
+      | $jq --unbuffered -r 'select(.change == "close"
+          and ((.container.window_properties.class // "") | test("^steam_app_")))
+          | "close"' \
+      | while read -r _; do
+          # The close event fires before the window leaves the tree.
+          ${pkgs.coreutils}/bin/sleep 0.5
+          ${swaymsg} -t get_tree | $jq -e '[.. | objects
+            | select((.window_properties.class? // "") | test("^steam_app_"))]
+            | length > 0' >/dev/null && continue
+          ${swaymsg} '[class="^steam$" title="^Steam Big Picture Mode$"] focus, fullscreen enable' \
+            >/dev/null 2>&1 || true
+        done
+    ${pkgs.coreutils}/bin/sleep 2
+    done
+  '';
   # Supervised swayidle launcher. The swayidle invocation is inlined here
   # (rather than going through services.swayidle) so the launch happens via
   # sway exec in sway's process env — see swayidle.nix for why the
@@ -333,8 +360,11 @@ in {
           # Steam launches many games with WM_CLASS `steam_app_<appid>`;
           # inhibit idle while such a window is focused. `focus` (not
           # `fullscreen`) so borderless-windowed games are covered too.
+          # Focus + fullscreen on map: launched from fullscreen Big Picture
+          # (e.g. over Sunshine/Moonlight), a game otherwise maps hidden
+          # behind it and the stream only ever shows Big Picture.
           {
-            command = "inhibit_idle focus";
+            command = "inhibit_idle focus, focus, fullscreen enable";
             criteria = { class = "^steam_app_"; };
           }
           # Catch-all safety net: not every game reports the steam_app_
@@ -512,6 +542,7 @@ in {
         # Apps below also use the sniWait helper for the SNI host
         # registration race, plus QT_QPA_PLATFORM=xcb where the Qt6/
         # native-Wayland tray path is unreliable.
+        { command = "${bigPictureRestore}"; }
         { command = "${pkgs.blueman}/bin/blueman-applet"; }
         # kdeconnect-indicator forced through XWayland: even with sniWait
         # holding off until the watcher is up, the native-Wayland Qt6
