@@ -181,6 +181,8 @@
       ip46tables -A docker-ingress -i docker0 -j RETURN
       # Mullvad exit node (gluetun/nyc): direct WireGuard from LAN peers.
       ip46tables -A docker-ingress -p udp -m conntrack --ctorigdstport 41642 -j RETURN
+      # One published port for LAN devices without a Tailscale client.
+      iptables -A docker-ingress -s 192.168.1.0/24 -p tcp -m conntrack --ctorigdstport 8083 -j RETURN
       ip46tables -A docker-ingress -j DROP
       for out in br-+ docker0; do
         ip46tables -C DOCKER-USER -o "$out" -j docker-ingress 2>/dev/null \
