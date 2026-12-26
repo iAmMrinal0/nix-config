@@ -68,6 +68,13 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    # Containers always ask Tailscale's resolver. Without this, Docker copies the
+    # host's DNS servers when a container starts, and at boot that can be before
+    # tailscaled has set them: the container then keeps the ISP's servers and
+    # cannot find tailnet names until it is restarted.
+    # Only takes effect where Docker is enabled.
+    virtualisation.docker.daemon.settings.dns = [ "100.100.100.100" ];
+
     # zsh as the login shell for every normal user on the box.
     users.defaultUserShell = pkgs.zsh;
 
