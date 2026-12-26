@@ -125,7 +125,7 @@
       };
     in {
       # Servers only; the laptops still switch themselves with nixos-rebuild.
-      # Deploy with `deploy .#yggdrasil` / `deploy .#dvalinn`. Builds here,
+      # Deploy with `deploy .#yggdrasil` / `deploy .#dvalinn` / `deploy .#bifrost`. Builds here,
       # copies over, switches, then reconnects over a fresh SSH session; if
       # that fails within confirmTimeout the host rolls itself back. 90s
       # rather than the default 30 leaves room for tailscaled restarting.
@@ -134,6 +134,12 @@
         nodes = {
           yggdrasil = server "yggdrasil";
           dvalinn = server "dvalinn";
+          # Deploys log in as root with a dedicated key: ssh-add it first.
+          bifrost = nixpkgs.lib.recursiveUpdate (server "bifrost") {
+            sshOpts = [ "-o" "ControlMaster=no" "-o" "ControlPath=none"
+                        "-o" "IdentitiesOnly=yes" "-i" "~/.ssh/bifrost/bifrost_root" ];
+            profiles.system.sshUser = "root";
+          };
         };
       };
 
@@ -194,6 +200,21 @@
             ./cache.nix
             ./modules/nixos/host-guard.nix
             sops-nix.nixosModules.sops
+          ];
+        };
+        bifrost = let hostname = "bifrost";
+        in nixpkgs.lib.nixosSystem {
+          specialArgs = {
+            inherit inputs hostname username;
+            role = "server";
+          };
+          modules = [
+            { nixpkgs.hostPlatform = "x86_64-linux"; }
+            ./hosts/${hostname}.nix
+            ./cache.nix
+            ./modules/nixos/host-guard.nix
+            sops-nix.nixosModules.sops
+            disko.nixosModules.disko
           ];
         };
         dvalinn = let hostname = "dvalinn";

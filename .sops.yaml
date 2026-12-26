@@ -5,6 +5,7 @@ keys:
   - &age_cardassia_iammrinal0 age1zyp80rudm4l9q32xma690ykzw2nu85d7rvcp6xcyeuhjjv4qjvgq0g9f3w
   - &age_yggdrasil age1l3pl0wlkcw0wj07d9c00zfd7e9pfzwdl4h9y8jzmp4kgjs57z3gqxdcpcg
   - &age_dvalinn age1d4lmq60t5vzgnuata5wzlemfng35pmxv74jqwfaqyqacn57j6elswkssy9
+  - &age_bifrost age1swvmf62rhatzgttgjym89dl3x6a65egyjlmtclveuej3d5m4mgks4nlaru
   - &age_recovery age1wkd4qg6m5cajcasjznl6myjrrpua7s45pskx3c0jflxsjhxww92q5qu0x5
 creation_rules:
   # yggdrasil's own secrets live in a scoped file, decryptable only by that
@@ -24,6 +25,12 @@ creation_rules:
     key_groups:
       - age:
           - *age_dvalinn
+          - *age_betazed_iammrinal0
+          - *age_recovery
+  - path_regex: bifrost\.yaml$
+    key_groups:
+      - age:
+          - *age_bifrost
           - *age_betazed_iammrinal0
           - *age_recovery
   # shared store — every host EXCEPT yggdrasil.
